@@ -184,3 +184,7 @@ Rule: **never any modded block in the base pack's NBTs** (checked by script: 0 n
 ## Development tools (`tools/`)
 `gen_data.py` (pools/tags/structure set from the vanilla pools), `gen_landmarks.py`, `gen_compat.py`, `validate.py`, `rcon.py`,
 `try_spawn.py`, `restart_test.sh` (isolated test server in `testserver/`).
+
+## License
+
+Released under the [MIT License](LICENSE).
