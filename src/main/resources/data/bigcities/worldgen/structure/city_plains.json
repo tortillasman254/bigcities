@@ -1,0 +1,8 @@
+{
+  "type": "bigcities:city",
+  "variant": "plains",
+  "biomes": "#bigcities:has_structure/city_plains",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {}
+}

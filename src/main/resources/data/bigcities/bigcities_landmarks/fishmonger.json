@@ -1,0 +1,22 @@
+{
+  "group": "fishmonger",
+  "districts": [
+    "center",
+    "inn",
+    "artisan"
+  ],
+  "weight": 4,
+  "min": 1,
+  "max": 5,
+  "min_distance": 60,
+  "theme_weights": {
+    "merchant": 1.3
+  },
+  "pools": {
+    "plains": "bigcities:city/plains/landmark/fishmonger",
+    "desert": "bigcities:city/desert/landmark/fishmonger",
+    "savanna": "bigcities:city/savanna/landmark/fishmonger",
+    "taiga": "bigcities:city/taiga/landmark/fishmonger",
+    "snowy": "bigcities:city/snowy/landmark/fishmonger"
+  }
+}

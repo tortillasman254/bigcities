@@ -1,0 +1,85 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "croptopia:artichoke_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:barley_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:cabbage_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:corn_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:garlic_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:lettuce_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:onion_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:oat_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:radish_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:soybean_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:spinach_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:sweetpotato_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:tomato_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:turnip_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:yam_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:cucumber_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:eggplant_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:zucchini_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:squash_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:leek_crop",
+      "required": false
+    }
+  ]
+}

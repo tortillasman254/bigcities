@@ -1,0 +1,21 @@
+{
+  "group": "well_fountain",
+  "districts": [
+    "residential",
+    "center",
+    "inn",
+    "artisan"
+  ],
+  "weight": 6,
+  "min": 4,
+  "max": 14,
+  "min_distance": 28,
+  "theme_weights": {},
+  "pools": {
+    "plains": "bigcities:city/plains/landmark/well_fountain",
+    "desert": "bigcities:city/desert/landmark/well_fountain",
+    "savanna": "bigcities:city/savanna/landmark/well_fountain",
+    "taiga": "bigcities:city/taiga/landmark/well_fountain",
+    "snowy": "bigcities:city/snowy/landmark/well_fountain"
+  }
+}

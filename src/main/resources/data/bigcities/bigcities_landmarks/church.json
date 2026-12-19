@@ -1,0 +1,20 @@
+{
+  "group": "church",
+  "districts": [
+    "plaza",
+    "residential",
+    "artisan"
+  ],
+  "weight": 3,
+  "min": 3,
+  "max": 6,
+  "min_distance": 55,
+  "theme_weights": {},
+  "pools": {
+    "plains": "bigcities:city/plains/landmark/church",
+    "desert": "bigcities:city/desert/landmark/church",
+    "savanna": "bigcities:city/savanna/landmark/church",
+    "taiga": "bigcities:city/taiga/landmark/church",
+    "snowy": "bigcities:city/snowy/landmark/church"
+  }
+}

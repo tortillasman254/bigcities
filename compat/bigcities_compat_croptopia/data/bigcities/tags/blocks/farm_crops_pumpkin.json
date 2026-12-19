@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "croptopia:cantaloupe_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:honeydew_crop",
+      "required": false
+    }
+  ]
+}

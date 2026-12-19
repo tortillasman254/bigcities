@@ -1,0 +1,20 @@
+{
+  "group": "tavern",
+  "variant_only": true,
+  "variant_weight": 3.0,
+  "required_mods": [
+    "kaleidoscope_tavern"
+  ],
+  "districts": [
+    "inn",
+    "center",
+    "plaza"
+  ],
+  "pools": {
+    "plains": "bigcities:city/plains/landmark_kt/tavern",
+    "desert": "bigcities:city/desert/landmark_kt/tavern",
+    "savanna": "bigcities:city/savanna/landmark_kt/tavern",
+    "taiga": "bigcities:city/taiga/landmark_kt/tavern",
+    "snowy": "bigcities:city/snowy/landmark_kt/tavern"
+  }
+}

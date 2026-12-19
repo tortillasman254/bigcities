@@ -1,0 +1,20 @@
+{
+  "group": "mill",
+  "districts": [
+    "periphery"
+  ],
+  "weight": 3,
+  "min": 1,
+  "max": 3,
+  "min_distance": 70,
+  "theme_weights": {
+    "agricultural": 2.0
+  },
+  "pools": {
+    "plains": "bigcities:city/plains/landmark/mill",
+    "desert": "bigcities:city/desert/landmark/mill",
+    "savanna": "bigcities:city/savanna/landmark/mill",
+    "taiga": "bigcities:city/taiga/landmark/mill",
+    "snowy": "bigcities:city/snowy/landmark/mill"
+  }
+}

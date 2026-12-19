@@ -1,0 +1,8 @@
+{
+  "type": "bigcities:city",
+  "variant": "snowy",
+  "biomes": "#bigcities:has_structure/city_snowy",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {}
+}

@@ -1,0 +1,37 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "croptopia:blackberry_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:blueberry_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:elderberry_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:raspberry_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:strawberry_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:cranberry_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:currant_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:grape_crop",
+      "required": false
+    }
+  ]
+}

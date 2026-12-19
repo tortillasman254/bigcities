@@ -1,0 +1,21 @@
+{
+  "group": "warehouse",
+  "districts": [
+    "periphery",
+    "artisan"
+  ],
+  "weight": 5,
+  "min": 2,
+  "max": 8,
+  "min_distance": 45,
+  "theme_weights": {
+    "merchant": 1.3
+  },
+  "pools": {
+    "plains": "bigcities:city/plains/landmark/warehouse",
+    "desert": "bigcities:city/desert/landmark/warehouse",
+    "savanna": "bigcities:city/savanna/landmark/warehouse",
+    "taiga": "bigcities:city/taiga/landmark/warehouse",
+    "snowy": "bigcities:city/snowy/landmark/warehouse"
+  }
+}

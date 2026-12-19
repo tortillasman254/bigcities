@@ -1,0 +1,37 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "croptopia:tomato_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:cucumber_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:eggplant_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:bellpepper_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:chile_pepper_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:coffee_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:tea_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:vanilla_crop",
+      "required": false
+    }
+  ]
+}

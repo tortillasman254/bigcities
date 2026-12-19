@@ -1,0 +1,18 @@
+{
+  "group": "town_hall",
+  "districts": [
+    "plaza"
+  ],
+  "weight": 1,
+  "min": 1,
+  "max": 1,
+  "min_distance": 200,
+  "theme_weights": {},
+  "pools": {
+    "plains": "bigcities:city/plains/landmark/town_hall",
+    "desert": "bigcities:city/desert/landmark/town_hall",
+    "savanna": "bigcities:city/savanna/landmark/town_hall",
+    "taiga": "bigcities:city/taiga/landmark/town_hall",
+    "snowy": "bigcities:city/snowy/landmark/town_hall"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "bigcities:city",
+  "variant": "savanna",
+  "biomes": "#bigcities:has_structure/city_savanna",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {}
+}

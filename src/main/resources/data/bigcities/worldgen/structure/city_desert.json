@@ -1,0 +1,8 @@
+{
+  "type": "bigcities:city",
+  "variant": "desert",
+  "biomes": "#bigcities:has_structure/city_desert",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {}
+}

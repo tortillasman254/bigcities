@@ -1,0 +1,21 @@
+{
+  "group": "forge",
+  "districts": [
+    "artisan",
+    "periphery"
+  ],
+  "weight": 6,
+  "min": 2,
+  "max": 8,
+  "min_distance": 45,
+  "theme_weights": {
+    "artisan": 1.7
+  },
+  "pools": {
+    "plains": "bigcities:city/plains/landmark/forge",
+    "desert": "bigcities:city/desert/landmark/forge",
+    "savanna": "bigcities:city/savanna/landmark/forge",
+    "taiga": "bigcities:city/taiga/landmark/forge",
+    "snowy": "bigcities:city/snowy/landmark/forge"
+  }
+}

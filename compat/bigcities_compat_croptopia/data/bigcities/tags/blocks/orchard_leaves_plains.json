@@ -1,0 +1,37 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "croptopia:apple_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:cherry_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:plum_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:pear_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:peach_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:apricot_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:nectarine_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:persimmon_crop",
+      "required": false
+    }
+  ]
+}

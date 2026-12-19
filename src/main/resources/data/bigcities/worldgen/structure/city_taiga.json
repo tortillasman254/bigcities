@@ -1,0 +1,8 @@
+{
+  "type": "bigcities:city",
+  "variant": "taiga",
+  "biomes": "#bigcities:has_structure/city_taiga",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {}
+}

@@ -1,0 +1,25 @@
+# Gradle / build
+.gradle/
+build/
+out/
+bin/
+*.class
+
+# Runtime / test servers
+run/
+testserver/
+testserver2/
+logs/
+crash-reports/
+
+# Python
+__pycache__/
+*.pyc
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/

@@ -1,0 +1,9 @@
+{
+  "values": [
+    "bigcities:city_plains",
+    "bigcities:city_desert",
+    "bigcities:city_savanna",
+    "bigcities:city_taiga",
+    "bigcities:city_snowy"
+  ]
+}

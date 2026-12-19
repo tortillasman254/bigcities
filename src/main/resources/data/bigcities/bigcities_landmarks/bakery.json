@@ -1,0 +1,23 @@
+{
+  "group": "bakery",
+  "districts": [
+    "center",
+    "residential",
+    "artisan",
+    "inn"
+  ],
+  "weight": 6,
+  "min": 2,
+  "max": 8,
+  "min_distance": 50,
+  "theme_weights": {
+    "merchant": 1.2
+  },
+  "pools": {
+    "plains": "bigcities:city/plains/landmark/bakery",
+    "desert": "bigcities:city/desert/landmark/bakery",
+    "savanna": "bigcities:city/savanna/landmark/bakery",
+    "taiga": "bigcities:city/taiga/landmark/bakery",
+    "snowy": "bigcities:city/snowy/landmark/bakery"
+  }
+}

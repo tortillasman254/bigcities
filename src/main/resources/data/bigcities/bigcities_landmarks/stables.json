@@ -1,0 +1,21 @@
+{
+  "group": "stables",
+  "districts": [
+    "periphery",
+    "residential"
+  ],
+  "weight": 5,
+  "min": 2,
+  "max": 8,
+  "min_distance": 45,
+  "theme_weights": {
+    "agricultural": 1.8
+  },
+  "pools": {
+    "plains": "bigcities:city/plains/landmark/stables",
+    "desert": "bigcities:city/desert/landmark/stables",
+    "savanna": "bigcities:city/savanna/landmark/stables",
+    "taiga": "bigcities:city/taiga/landmark/stables",
+    "snowy": "bigcities:city/snowy/landmark/stables"
+  }
+}

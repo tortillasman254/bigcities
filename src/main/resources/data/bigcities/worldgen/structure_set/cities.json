@@ -1,0 +1,28 @@
+{
+  "structures": [
+    {
+      "structure": "bigcities:city_plains",
+      "weight": 1
+    },
+    {
+      "structure": "bigcities:city_desert",
+      "weight": 1
+    },
+    {
+      "structure": "bigcities:city_savanna",
+      "weight": 1
+    },
+    {
+      "structure": "bigcities:city_taiga",
+      "weight": 1
+    },
+    {
+      "structure": "bigcities:city_snowy",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "bigcities:city_spread",
+    "salt": 1771420233
+  }
+}

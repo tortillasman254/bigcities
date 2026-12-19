@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "croptopia:apple_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:pear_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:cherry_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:plum_crop",
+      "required": false
+    }
+  ]
+}

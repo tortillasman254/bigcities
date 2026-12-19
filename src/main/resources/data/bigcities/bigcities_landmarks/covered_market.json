@@ -1,0 +1,22 @@
+{
+  "group": "covered_market",
+  "districts": [
+    "center",
+    "plaza",
+    "inn"
+  ],
+  "weight": 3,
+  "min": 1,
+  "max": 3,
+  "min_distance": 80,
+  "theme_weights": {
+    "merchant": 2.0
+  },
+  "pools": {
+    "plains": "bigcities:city/plains/landmark/covered_market",
+    "desert": "bigcities:city/desert/landmark/covered_market",
+    "savanna": "bigcities:city/savanna/landmark/covered_market",
+    "taiga": "bigcities:city/taiga/landmark/covered_market",
+    "snowy": "bigcities:city/snowy/landmark/covered_market"
+  }
+}

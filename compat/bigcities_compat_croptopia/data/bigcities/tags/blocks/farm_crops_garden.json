@@ -1,0 +1,81 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "croptopia:asparagus_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:basil_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:bellpepper_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:broccoli_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:cauliflower_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:celery_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:chile_pepper_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:greenbean_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:greenonion_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:kale_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:mustard_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:rhubarb_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:rutabaga_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:tomatillo_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:turmeric_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:ginger_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:peanut_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:pepper_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:blackbean_crop",
+      "required": false
+    }
+  ]
+}

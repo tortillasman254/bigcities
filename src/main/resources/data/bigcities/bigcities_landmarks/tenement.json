@@ -1,0 +1,22 @@
+{
+  "group": "tenement",
+  "districts": [
+    "residential",
+    "inn",
+    "artisan",
+    "center",
+    "periphery"
+  ],
+  "weight": 14,
+  "min": 8,
+  "max": 36,
+  "min_distance": 16,
+  "theme_weights": {},
+  "pools": {
+    "plains": "bigcities:city/plains/landmark/tenement",
+    "desert": "bigcities:city/desert/landmark/tenement",
+    "savanna": "bigcities:city/savanna/landmark/tenement",
+    "taiga": "bigcities:city/taiga/landmark/tenement",
+    "snowy": "bigcities:city/snowy/landmark/tenement"
+  }
+}

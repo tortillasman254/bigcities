@@ -1,0 +1,20 @@
+{
+  "group": "kitchen",
+  "variant_only": true,
+  "variant_weight": 3.0,
+  "required_mods": [
+    "kaleidoscope_cookery"
+  ],
+  "districts": [
+    "inn",
+    "center",
+    "artisan"
+  ],
+  "pools": {
+    "plains": "bigcities:city/plains/landmark_kc/kitchen",
+    "desert": "bigcities:city/desert/landmark_kc/kitchen",
+    "savanna": "bigcities:city/savanna/landmark_kc/kitchen",
+    "taiga": "bigcities:city/taiga/landmark_kc/kitchen",
+    "snowy": "bigcities:city/snowy/landmark_kc/kitchen"
+  }
+}

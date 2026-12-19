@@ -1,0 +1,22 @@
+{
+  "group": "tavern",
+  "districts": [
+    "inn",
+    "center",
+    "plaza"
+  ],
+  "weight": 10,
+  "min": 4,
+  "max": 14,
+  "min_distance": 40,
+  "theme_weights": {
+    "merchant": 1.6
+  },
+  "pools": {
+    "plains": "bigcities:city/plains/landmark/tavern",
+    "desert": "bigcities:city/desert/landmark/tavern",
+    "savanna": "bigcities:city/savanna/landmark/tavern",
+    "taiga": "bigcities:city/taiga/landmark/tavern",
+    "snowy": "bigcities:city/snowy/landmark/tavern"
+  }
+}

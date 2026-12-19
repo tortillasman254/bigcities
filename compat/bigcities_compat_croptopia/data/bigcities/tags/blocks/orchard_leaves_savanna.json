@@ -1,0 +1,41 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "croptopia:orange_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:lemon_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:lime_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:grapefruit_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:kumquat_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:fig_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:mango_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:almond_crop",
+      "required": false
+    },
+    {
+      "id": "croptopia:avocado_crop",
+      "required": false
+    }
+  ]
+}
