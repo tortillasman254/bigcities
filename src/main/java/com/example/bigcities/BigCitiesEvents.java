@@ -34,7 +34,9 @@ public class BigCitiesEvents {
 
     @SubscribeEvent
     public void onServerTick(TickEvent.ServerTickEvent event) {
-        if (event.phase == TickEvent.Phase.END) PopulationManager.tick(event.getServer());
+        if (event.phase != TickEvent.Phase.END) return;
+        PopulationManager.tick(event.getServer());
+        com.example.bigcities.events.CityEvents.tick(event.getServer());
     }
 
     @SubscribeEvent

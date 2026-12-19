@@ -23,3 +23,6 @@ __pycache__/
 .classpath
 .project
 .settings/
+
+# Generated previews / staging
+houses_wip/

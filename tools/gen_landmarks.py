@@ -15,6 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from landmark_lib import PALETTES, BIOMES  # noqa: E402
 from landmark_builders import BUILDERS  # noqa: E402
+from house_lib import connect  # noqa: E402
 
 OUT = os.path.join(HERE, '..', 'src', 'main', 'resources', 'data', 'bigcities')
 
@@ -55,6 +56,7 @@ def main():
             elements = []
             for v in (0, 1):
                 t = builder(P, v, None)
+                connect(t)
                 rel = 'city/%s/landmark/%s_%d' % (biome, group, v)
                 t.save(os.path.join(OUT, 'structures', rel + '.nbt'))
                 n += 1

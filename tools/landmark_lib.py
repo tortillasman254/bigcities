@@ -25,9 +25,10 @@ PALETTES = {
                   door='spruce_door', trapdoor='spruce_trapdoor', cstairs='cobblestone_stairs', cslab='cobblestone_slab', cwall='cobblestone_wall',
                   stone='cobblestone', accent='brown_terracotta', bed='green_bed', carpet='green_carpet', flat=False, log_axis=True,
                   villagers='minecraft:village/taiga/villagers'),
-    'snowy': dict(log='spruce_log', beam='stripped_spruce_log', planks='spruce_planks', wall='spruce_planks', base='stone_bricks',
-                  stairs='spruce_stairs', slab='spruce_slab', roof='spruce_stairs', roofslab='spruce_slab', fence='spruce_fence', gate='spruce_fence_gate',
-                  door='spruce_door', trapdoor='spruce_trapdoor', cstairs='stone_brick_stairs', cslab='stone_brick_slab', cwall='stone_brick_wall',
+    # snowy is told apart from taiga by pale stripped-spruce walls, dark oak roofs and doors, and stone-brick masonry
+    'snowy': dict(log='spruce_log', beam='stripped_spruce_log', planks='spruce_planks', wall='stripped_spruce_wood', base='stone_bricks',
+                  stairs='spruce_stairs', slab='spruce_slab', roof='dark_oak_stairs', roofslab='dark_oak_slab', fence='spruce_fence', gate='spruce_fence_gate',
+                  door='dark_oak_door', trapdoor='dark_oak_trapdoor', cstairs='stone_brick_stairs', cslab='stone_brick_slab', cwall='stone_brick_wall',
                   stone='stone_bricks', accent='light_blue_terracotta', bed='light_blue_bed', carpet='light_blue_carpet', flat=False, log_axis=True,
                   villagers='minecraft:village/snowy/villagers'),
 }

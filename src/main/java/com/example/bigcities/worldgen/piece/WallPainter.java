@@ -3,7 +3,13 @@ package com.example.bigcities.worldgen.piece;
 import com.example.bigcities.worldgen.plan.Variant;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.block.BannerBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.WallBannerBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
@@ -134,6 +140,20 @@ final class WallPainter {
         w.set(cx, y + h + 2, cz, Blocks.LANTERN.defaultBlockState());
         w.set(cx + door.getStepX() * 2, y + 3, cz + door.getStepZ() * 2, Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, false));
         w.set(cx + door.getStepX() * 2, y + 2, cz + door.getStepZ() * 2, Blocks.AIR.defaultBlockState());
+        // city banners on the four roof corners, facing outward (d = DyeColor id + 1; 0 = pieces saved before 1.1.0)
+        if (p.d > 0) {
+            DyeColor c = DyeColor.byId(p.d - 1);
+            int[][] corners = {{2, -2, 10}, {2, 2, 14}, {-2, 2, 2}, {-2, -2, 6}};   // {dx, dz, rotation}: 0 = south, 4 = west, 8 = north, 12 = east
+            for (int[] k : corners) {
+                w.set(cx + k[0], y + h + 1, cz + k[1], BannerBlock.byColor(c).defaultBlockState().setValue(BannerBlock.ROTATION, k[2]));
+            }
+        }
+    }
+
+    static BlockState wallBanner(DyeColor c, Direction facing) {
+        Block b = BuiltInRegistries.BLOCK.get(new ResourceLocation("minecraft", c.getName() + "_wall_banner"));
+        if (!(b instanceof WallBannerBlock)) b = Blocks.WHITE_WALL_BANNER;
+        return b.defaultBlockState().setValue(WallBannerBlock.FACING, facing);
     }
 
     /**
@@ -169,6 +189,19 @@ final class WallPainter {
                     boolean merlon = along % 2 == 0;
                     w.set(x, y + 6, z, merlon ? v.cobble : v.cobbleWall);
                     if (merlon) w.set(x, y + 7, z, v.cobbleWall);
+                }
+            }
+        }
+        // city banners hanging on the inner faces of both pillars, at the two ends of the passage
+        if (p.d > 0) {
+            DyeColor c = DyeColor.byId(p.d - 1);
+            int len = alongX ? bb.getXSpan() : bb.getZSpan(), thick = alongX ? bb.getZSpan() : bb.getXSpan();
+            for (int cross : new int[]{0, thick - 1}) {
+                for (int end = 0; end <= 1; end++) {
+                    int along = end == 0 ? 1 : len - 2;
+                    Direction face = end == 0 ? (alongX ? Direction.EAST : Direction.SOUTH) : (alongX ? Direction.WEST : Direction.NORTH);
+                    int x = alongX ? bb.minX() + along : bb.minX() + cross, z = alongX ? bb.minZ() + cross : bb.minZ() + along;
+                    w.set(x, y + 3, z, wallBanner(c, face));
                 }
             }
         }

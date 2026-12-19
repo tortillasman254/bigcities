@@ -59,6 +59,17 @@ def main(vanilla):
                 if 'medium_house' in n: e['weight'] = e['weight'] * 3
                 elif 'big_house' in n: e['weight'] = e['weight'] * 4
             buckets.setdefault(cat, []).append(e)
+        # custom houses (tools/gen_houses.py --install): weights per type, both variants
+        hw = {'townhouse': 2, 'shop_house': 1, 'villa': 1, 'courtyard_house': 1, 'tower_house': 1, 'cottage': 2, 'longhouse': 1,
+              'manor': 1, 'half_timbered': 2, 'terrace_house': 2}
+        hdir = os.path.join(OUT, 'structures', 'city', v, 'house')
+        if os.path.isdir(hdir):
+            for fn in sorted(os.listdir(hdir)):
+                if not fn.endswith('.nbt'): continue
+                base = fn[:-4]
+                buckets.setdefault('houses', []).append({'weight': hw.get(base.rsplit('_', 1)[0], 2), 'element': {
+                    'element_type': 'minecraft:single_pool_element', 'location': f'bigcities:city/{v}/house/{base}',
+                    'processors': 'minecraft:empty', 'projection': 'rigid'}})
         for cat, els in buckets.items():
             write(f'worldgen/template_pool/city/{v}/{cat}.json', {'fallback': 'minecraft:empty', 'elements': els})
         # villagers: same templates as the vanilla pool (entity templates with a villager)

@@ -62,6 +62,17 @@ public final class BigCityCommand {
         root.then(Commands.literal("map").executes(c -> map(c.getSource())));
         root.then(Commands.literal("thieftest").executes(c -> thiefTest(c.getSource())));
         root.then(Commands.literal("scan").executes(c -> scan(c.getSource())));
+        root.then(Commands.literal("darkspots").executes(c -> darkSpots(c.getSource())));
+        root.then(Commands.literal("event")
+                .executes(c -> event(c.getSource(), null))
+                .then(Commands.literal("market").executes(c -> event(c.getSource(), com.example.bigcities.events.CityEvents.Type.MARKET)))
+                .then(Commands.literal("festival").executes(c -> event(c.getSource(), com.example.bigcities.events.CityEvents.Type.FESTIVAL)))
+                .then(Commands.literal("raid").executes(c -> event(c.getSource(), com.example.bigcities.events.CityEvents.Type.RAID)))
+                .then(Commands.literal("stop").executes(c -> {
+                    int n = com.example.bigcities.events.CityEvents.stopAll();
+                    c.getSource().sendSuccess(() -> Component.literal("stopped " + n + " running city events"), true);
+                    return n;
+                })));
         d.register(root);
     }
 
@@ -208,6 +219,57 @@ public final class BigCityCommand {
         return 1;
     }
 
+    // ------------------------------------------------------------------ events
+
+    /** /bigcity event: shows the name and today's plan of the city under you; with a type, starts that event now. */
+    private static int event(CommandSourceStack src, com.example.bigcities.events.CityEvents.Type type) {
+        ServerLevel level = src.getLevel();
+        var info = com.example.bigcities.events.CityEvents.infoAt(level, BlockPos.containing(src.getPosition()));
+        if (info == null) { src.sendFailure(Component.literal("You are not inside a city.")); return 0; }
+        String msg = type == null ? com.example.bigcities.events.CityEvents.describe(info) : com.example.bigcities.events.CityEvents.start(level, info, type, true);
+        src.sendSuccess(() -> Component.literal(msg), true);
+        return 1;
+    }
+
+    /**
+     * Debug: outdoor columns of the city (loaded chunks) whose top is a spot where a zombie could spawn at night (valid floor, room
+     * above, block light 0). "high" = more than 4 blocks above the square (roofs, wall walks).
+     */
+    private static int darkSpots(CommandSourceStack src) {
+        ServerLevel level = src.getLevel();
+        StructureStart start = CityLookup.findCityAt(level, BlockPos.containing(src.getPosition()));
+        if (start == null) { src.sendFailure(Component.literal("You are not inside a city.")); return 0; }
+        BoundingBox bb = start.getBoundingBox();
+        int ref = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, start.getChunkPos().getMiddleBlockX(), start.getChunkPos().getMiddleBlockZ());
+        int cols = 0, dark = 0, high = 0;
+        java.util.List<String> samples = new java.util.ArrayList<>();
+        java.util.Map<String, Integer> byBlock = new java.util.HashMap<>();
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        // inside the walls only (the field belt and the countryside around are meant to be wild)
+        int cxm = start.getChunkPos().getMiddleBlockX(), czm = start.getChunkPos().getMiddleBlockZ();
+        boolean cap = start.getStructure() instanceof CityStructure cs && cs.capital;
+        int in = cap ? 128 : Math.min(bb.getXSpan(), bb.getZSpan()) / 2 - 32;
+        for (int x = cxm - in; x < cxm + in; x++) {
+            for (int z = czm - in; z < czm + in; z++) {
+                if (!level.hasChunk(x >> 4, z >> 4)) continue;
+                int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+                m.set(x, y, z);
+                if (!level.getFluidState(m.below()).isEmpty()) continue;
+                cols++;
+                if (!net.minecraft.world.level.NaturalSpawner.isSpawnPositionOk(net.minecraft.world.entity.SpawnPlacements.Type.ON_GROUND, level, m, net.minecraft.world.entity.EntityType.ZOMBIE)) continue;
+                if (!level.getBlockState(m.below()).isValidSpawn(level, m.below(), net.minecraft.world.entity.EntityType.ZOMBIE)) continue;
+                if (level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, m) > 0) continue;
+                dark++;
+                if (y > ref + 4) high++;
+                byBlock.merge(level.getBlockState(m.below()).getBlock().getName().getString(), 1, Integer::sum);
+                if (samples.size() < 12 && (x + z) % 7 == 0) samples.add(x + " " + y + " " + z + " " + level.getBlockState(m.below()).getBlock().getName().getString());
+            }
+        }
+        final String msg = "dark spawnable columns inside the walls: " + dark + " / " + cols + " (" + (cols == 0 ? 0 : 1000 * dark / cols / 10.0) + " %), of which high " + high + " | by floor block " + byBlock.entrySet().stream().sorted((p, q) -> q.getValue() - p.getValue()).limit(10).toList() + " | samples " + samples;
+        src.sendSuccess(() -> Component.literal(msg), false);
+        return dark;
+    }
+
     // ------------------------------------------------------------------ info
 
     private static int info(CommandSourceStack src) {
@@ -232,7 +294,8 @@ public final class BigCityCommand {
         String id = level.registryAccess().registryOrThrow(Registries.STRUCTURE).getKey(start.getStructure()).toString();
         java.util.Map<String, Integer> poiTypes = new java.util.TreeMap<>();
         poi.getInRange(h -> true, centre, radius, PoiManager.Occupancy.ANY).forEach(r -> poiTypes.merge(r.getPoiType().unwrapKey().map(k -> k.location().toString()).orElse("?"), 1, Integer::sum));
-        final String msg = "POI types " + poiTypes + " || " + id + ": " + bb.getXSpan() + "x" + bb.getZSpan() + " blocks, centre " + centre.getX() + "," + centre.getZ()
+        var ident = com.example.bigcities.events.CityEvents.info(level, start);
+        final String msg = (ident != null ? com.example.bigcities.events.CityEvents.describe(ident) + " || " : "") + "POI types " + poiTypes + " || " + id + ": " + bb.getXSpan() + "x" + bb.getZSpan() + " blocks, centre " + centre.getX() + "," + centre.getZ()
                 + " | building pieces " + poolPieces + ", code pieces " + codePieces
                 + " | loaded POIs: beds " + beds + ", job sites " + jobs + ", bells " + bells
                 + " | villagers now " + villagers + ", golems " + golems
@@ -258,7 +321,7 @@ public final class BigCityCommand {
             net.minecraft.resources.ResourceLocation id = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(st.getBlock());
             if (id == null) continue;
             String ns = id.getNamespace();
-            if (!ns.equals("minecraft") || id.getPath().matches("smoker|blast_furnace|barrel|lectern|cartography_table|loom|brewing_stand|grindstone|smithing_table|stonecutter|composter|bell|fletching_table|cauldron|hay_block|beehive|farmland|wheat|carrots|potatoes|beetroots|sweet_berry_bush|melon|pumpkin|sugar_cane|bamboo|cave_vines|.*_bed|.*_door"))
+            if (!ns.equals("minecraft") || id.getPath().matches("smoker|blast_furnace|barrel|lectern|cartography_table|loom|brewing_stand|grindstone|smithing_table|stonecutter|composter|bell|fletching_table|cauldron|hay_block|beehive|farmland|wheat|carrots|potatoes|beetroots|sweet_berry_bush|melon|pumpkin|sugar_cane|bamboo|cave_vines|.*_bed|.*_door|.*_banner|campfire|rooted_dirt"))
                 counts.merge(id.toString(), 1, Integer::sum);
         }
         StringBuilder sb = new StringBuilder("Block census (y " + y0 + ".." + y1 + "): ");

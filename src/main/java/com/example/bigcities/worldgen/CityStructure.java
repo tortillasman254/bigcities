@@ -41,7 +41,8 @@ public class CityStructure extends Structure {
     /** Salt of the capital placement (must match the structure set JSON). */
     public static final int CAPITAL_SALT = 1771420250;
 
-    private static final String[] ORDER = {"plains", "desert", "savanna", "taiga", "snowy"};
+    /** Most specific flavour first: #forge:is_plains also holds snowy plains, #minecraft:is_taiga holds snowy taiga. */
+    private static final String[] ORDER = {"snowy", "desert", "savanna", "taiga", "plains"};
 
     public final Variant variant;
     public final boolean capital;
@@ -101,7 +102,7 @@ public class CityStructure extends Structure {
         int cx = ctx.chunkPos().getMiddleBlockX(), cz = ctx.chunkPos().getMiddleBlockZ();
         // tiles never reject on their own: a coastal tile just has fewer lots
         CityTerrain terrain = CityTerrain.sample(ctx.chunkGenerator(), ctx.heightAccessor(), ctx.randomState(), cx, cz, 144, 1.0, Integer.MAX_VALUE, true);
-        CityPlanner.Tile pt = new CityPlanner.Tile(128, tile.extN(), tile.extE(), tile.extS(), tile.extW(), tile.center(), tile.i() == 0 && tile.extN(), CapitalGrid.archetype(tile, ctx.seed()));
+        CityPlanner.Tile pt = new CityPlanner.Tile(128, tile.extN(), tile.extE(), tile.extS(), tile.extW(), tile.center(), tile.i() == 0 && tile.extN(), CapitalGrid.archetype(tile, ctx.seed()), tile.key());
         // the stub position is only used for the biome check: use the capital centre so every tile validates against the same biome
         BlockPos stubPos = new BlockPos(ccx, ctx.chunkGenerator().getSeaLevel() + 4, ccz);
         return Optional.of(new GenerationStub(stubPos, builder -> {

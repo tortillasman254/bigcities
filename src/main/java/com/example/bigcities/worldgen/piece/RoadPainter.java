@@ -99,13 +99,17 @@ final class RoadPainter {
         }
     }
 
-    /** DECOR: a = 0 lamp post at bb.min, 1 = small flower/hay garden bed filling the bb. */
+    /** DECOR: a = 0 lamp post at bb.min, 1 = small flower/hay garden bed filling the bb, 2 = avenue tree centred in the 3x3 bb. */
     static void decor(Writer w, CityPiece p, RandomSource r) {
         BoundingBox bb = p.getBoundingBox();
         Variant v = p.variant;
         int y = p.grid.base();
         if (p.a == 0) {
             lamp(w, v, bb.minX(), y, bb.minZ());
+            return;
+        }
+        if (p.a == 2) {
+            avenueTree(w, v, bb.minX() + 1, y, bb.minZ() + 1, p.seed);
             return;
         }
         // garden bed: grass patch with flowers and a fence border
@@ -128,6 +132,25 @@ final class RoadPainter {
                 }
             }
         }
+    }
+
+    /** Small street tree: 4-block trunk in a stone-edged pit, 3x3 crown from y+3 to y+5 and a top leaf. Never wider than its 3x3 bb. */
+    static void avenueTree(Writer w, Variant v, int x, int y, int z, long seed) {
+        BlockState leaves = v.leaves.hasProperty(net.minecraft.world.level.block.LeavesBlock.PERSISTENT)
+                ? v.leaves.setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true) : v.leaves;
+        int trunk = 4 + (int) Math.floorMod(seed, 2L);
+        w.set(x, y, z, Blocks.ROOTED_DIRT.defaultBlockState());
+        for (int h = 1; h <= trunk; h++) w.set(x, y + h, z, v.treeLog);
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+            for (int h = trunk - 1; h <= trunk + 1; h++) {
+                boolean corner = dx != 0 && dz != 0;
+                if (dx == 0 && dz == 0 && h <= trunk) continue;
+                if (corner && h == trunk + 1) continue;
+                if (w.isAir(x + dx, y + h, z + dz)) w.set(x + dx, y + h, z + dz, leaves);
+            }
+        }
+        if (w.isAir(x, y + trunk + 2, z)) w.set(x, y + trunk + 2, z, leaves);
+        if (v.snowy() && w.isAir(x, y + trunk + 3, z)) w.set(x, y + trunk + 3, z, Blocks.SNOW.defaultBlockState());
     }
 
     // ---------------------------------------------------------------- PLAZA

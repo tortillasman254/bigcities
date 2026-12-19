@@ -64,12 +64,36 @@ public final class CityPlanner {
      * apart: the engine links a start only to chunks within 8 chunks, so one start can never exceed ~270 blocks, but several aligned
      * starts can tile an arbitrarily large metropolis. Interior sides get an avenue on the shared boundary instead of a wall.
      */
-    public record Tile(int half, boolean n, boolean e, boolean s, boolean w, boolean center, boolean waystone, Archetype arch) {}
+    public record Tile(int half, boolean n, boolean e, boolean s, boolean w, boolean center, boolean waystone, Archetype arch, long key) {}
+
+    /**
+     * Identity stored in the PLAZA piece (param c) so the runtime (titles, events) reads exactly what worldgen used, even for capitals
+     * spawned by command away from the capital grid: bit 0 = present, bits 1-4 colour, bit 5 = capital tile, bits 6-9 archetype,
+     * bits 10-14 / 15-19 = tile i / j + 16 (the capital centre chunk is the start chunk minus 16 * (i, j)).
+     */
+    private int identityMeta() {
+        int m = 1 | ((bannerColor() - 1) << 1);
+        if (tile != null) {
+            net.minecraft.world.level.ChunkPos c = new net.minecraft.world.level.ChunkPos(tile.key());
+            int i = Math.floorDiv((cx >> 4) - c.x, com.example.bigcities.worldgen.CapitalGrid.TILE_CHUNKS);
+            int j = Math.floorDiv((cz >> 4) - c.z, com.example.bigcities.worldgen.CapitalGrid.TILE_CHUNKS);
+            m |= 1 << 5 | arch.ordinal() << 6 | (i + 16) << 10 | (j + 16) << 15;
+        }
+        return m;
+    }
+
+    /** Banner colour of the city (DyeColor id + 1, 0 = none), shared by all tiles of a capital: see {@link com.example.bigcities.worldgen.CityNames}. */
+    private int bannerColor() {
+        long key = tile == null ? net.minecraft.world.level.ChunkPos.asLong(cx >> 4, cz >> 4) : tile.key();
+        return com.example.bigcities.worldgen.CityNames.color(ctx.seed(), key).getId() + 1;
+    }
 
     // ---------------------------------------------------------------- results (for logging / tests)
     public int houses, workshops, landmarks, fields, villagerPieces, lots, skippedLots, pieces;
     public final Map<String, Integer> landmarkCounts = new HashMap<>();
     public final Map<String, Integer> fieldCounts = new HashMap<>();
+    /** house templates actually placed, by template name (debug log): shows how much of the custom catalogue is used. */
+    public final Map<String, Integer> houseKinds = new HashMap<>();
 
     private final List<int[]> placedLandmarks = new ArrayList<>(); // {groupHash, x, z}
 
@@ -148,8 +172,8 @@ public final class CityPlanner {
         for (var p : fieldPieces) out.addPiece(p);
         pieces = roadPieces.size() + lotPieces.size() + buildingPieces.size() + wallPieces.size() + fieldPieces.size();
         if (BCConfig.DEBUG_LOG.get()) {
-            BigCities.LOGGER.info("[bigcities] planned {} city R={} at {},{}: theme={} houses={} workshops={} landmarks={} {} fields={} {} villagerPieces={} lots={} skipped={} pieces={} in {} ms",
-                    variant.id, R, cx, cz, theme.id + "/" + arch, houses, workshops, landmarks, landmarkCounts, fields, fieldCounts, villagerPieces, lots, skippedLots, pieces, (System.nanoTime() - t0) / 1_000_000);
+            BigCities.LOGGER.info("[bigcities] planned {} city R={} at {},{}: theme={} houses={} workshops={} landmarks={} {} fields={} {} villagerPieces={} lots={} skipped={} pieces={} in {} ms houseKinds={}",
+                    variant.id, R, cx, cz, theme.id + "/" + arch, houses, workshops, landmarks, landmarkCounts, fields, fieldCounts, villagerPieces, lots, skippedLots, pieces, (System.nanoTime() - t0) / 1_000_000, houseKinds);
         }
     }
 
@@ -281,7 +305,8 @@ public final class CityPlanner {
                 if (l.ew) {
                     int x1 = extW ? cx - limW : minX, x2 = extE ? cx + limE : maxX;
                     int z1 = Math.max(minZ, cz + l.off - hw), z2 = Math.min(maxZ, cz + l.off + hw);
-                    addRoad(new BoundingBox(x1, 0, z1, x2, 0, z2), true, kind, base + l.off);
+                    HeightGrid g = addRoad(new BoundingBox(x1, 0, z1, x2, 0, z2), true, kind, base + l.off);
+                    avenueTrees(l, g, x1, x2, Math.floorMod((int) (base + l.off), 9));
                     if (l.main) {   // main streets cross the wall and continue as farm tracks, on exterior sides only
                         if (extW) {
                             addRoad(new BoundingBox(cx - Rb, 0, z1, cx - limW - 1, 0, z2), true, Variant.RoadKind.MAIN, base + l.off + 1);
@@ -295,7 +320,8 @@ public final class CityPlanner {
                 } else {
                     int z1 = extN ? cz - limN : minZ, z2 = extS ? cz + limS : maxZ;
                     int x1 = Math.max(minX, cx + l.off - hw), x2 = Math.min(maxX, cx + l.off + hw);
-                    addRoad(new BoundingBox(x1, 0, z1, x2, 0, z2), false, kind, base + l.off);
+                    HeightGrid g = addRoad(new BoundingBox(x1, 0, z1, x2, 0, z2), false, kind, base + l.off);
+                    avenueTrees(l, g, z1, z2, Math.floorMod((int) (base + l.off), 9));
                     if (l.main) {
                         if (extN) {
                             addRoad(new BoundingBox(x1, 0, cz - Rb, x2, 0, cz - limN - 1), false, Variant.RoadKind.MAIN, base + l.off + 1);
@@ -311,17 +337,40 @@ public final class CityPlanner {
         }
     }
 
-    private void addRoad(BoundingBox flat, boolean alongX, int kind, long seed) {
+    private HeightGrid addRoad(BoundingBox flat, boolean alongX, int kind, long seed) {
         int gy = terrain.ground((flat.minX() + flat.maxX()) / 2, (flat.minZ() + flat.maxZ()) / 2);
         BoundingBox bb = new BoundingBox(flat.minX(), gy - 24, flat.minZ(), flat.maxX(), gy + 24, flat.maxZ());
         HeightGrid g = HeightGrid.followBridged(terrain, bb, alongX, 44);   // rivers and lakes are bridged, open sea is not
         roadPieces.add(new CityPiece(Kind.ROAD, variant, bb, g, seed, alongX ? 1 : 0, kind, Math.floorMod((int) seed, 9), 0));
+        return g;
+    }
+
+    /**
+     * Capital avenues: a row of trees down the middle of the tile-boundary avenues. Only the tile on the south / east side of the avenue
+     * plants them, one block inside its own half, so the crowns never reach the neighbour tile (which paints its half separately and
+     * would cut them). Trees keep clear of the tile corners, of the street crossings (the neighbours' street offsets are the same
+     * +-20 / +-60 / +-100 pattern, jittered by at most 4) and of the lamp posts.
+     */
+    private void avenueTrees(Line l, HeightGrid g, int from, int to, int lampPhase) {
+        if (!l.boundary || l.off > 0 || variant == Variant.DESERT) return;
+        int fixed = l.ew ? cz + l.off + 1 : cx + l.off + 1;       // cross index 1 of this tile's half (cross 0 = the avenue centre line)
+        for (int a = from + 10; a <= to - 10; a += 11) {
+            int rel = a - (l.ew ? cx : cz);
+            int ar = Math.abs(rel);
+            if (Math.abs(ar - 20) <= 5 || Math.abs(ar - 60) <= 8 || Math.abs(ar - 100) <= 8 || ar <= 3) continue;
+            if (Math.floorMod(a - from + lampPhase, 9) <= 1 || Math.floorMod(a - from + lampPhase, 9) == 8) continue;
+            int x = l.ew ? a : fixed, z = l.ew ? fixed : a;
+            if (terrain.wet(x, z) || g.blocked(x, z)) continue;
+            int y = g.y(x, z);
+            BoundingBox bb = new BoundingBox(x - 1, y, z - 1, x + 1, y + 7, z + 1);
+            lotPieces.add(new CityPiece(Kind.DECOR, variant, bb, HeightGrid.flat(bb, y), rng.nextLong(), 2, 0, 0, 0));
+        }
     }
 
     private void emitPlaza() {
         int y = terrain.ground(cx, cz);
         BoundingBox bb = new BoundingBox(cx - 17, y - 10, cz - 11, cx + 17, y + 14, cz + 11);
-        roadPieces.add(new CityPiece(Kind.PLAZA, variant, bb, HeightGrid.flat(bb, y), rng.nextLong(), 1, arch.plazaStyle, 0, 0));
+        roadPieces.add(new CityPiece(Kind.PLAZA, variant, bb, HeightGrid.flat(bb, y), rng.nextLong(), 1, arch.plazaStyle, identityMeta(), 0));
         bump(arch.plazaStyle == 0 ? "market_square" : "square_style_" + arch.plazaStyle, true);
     }
 
@@ -642,7 +691,12 @@ public final class CityPlanner {
             if (f == null) { if (attempt > 3) kind = "houses"; continue; }
             int w = place(row, u, el, f, true);
             if (w > 0) {
-                if (kind.equals("houses")) houses++; else workshops++;
+                if (kind.equals("houses")) {
+                    houses++;
+                    String n = String.valueOf(el);
+                    int i = n.lastIndexOf('/'), j = n.indexOf(']', i < 0 ? 0 : i);
+                    if (i >= 0 && j > i) houseKinds.merge(n.substring(i + 1, j).replaceAll("_[0-9]+$", ""), 1, Integer::sum);
+                } else workshops++;
                 return w;
             }
             skippedLots++;
@@ -734,14 +788,14 @@ public final class CityPlanner {
     private void addGate(int x1, int z1, int x2, int z2, boolean alongX, Direction out) {
         int gy = terrain.ground((x1 + x2) / 2, (z1 + z2) / 2);
         BoundingBox bb = new BoundingBox(x1, gy - 2, z1, x2, gy + 12, z2);
-        wallPieces.add(new CityPiece(Kind.GATE, variant, bb, HeightGrid.flat(bb, gy), 0L, alongX ? 1 : 0, out.get2DDataValue(), 0, 0));
+        wallPieces.add(new CityPiece(Kind.GATE, variant, bb, HeightGrid.flat(bb, gy), 0L, alongX ? 1 : 0, out.get2DDataValue(), 0, bannerColor()));
     }
 
     private void addTower(int x, int z, Direction door) {
         if (terrain.wet(x, z)) return;
         int gy = terrain.ground(x, z);
         BoundingBox bb = new BoundingBox(x - 3, gy - 12, z - 3, x + 3, gy + 16, z + 3);
-        wallPieces.add(new CityPiece(Kind.TOWER, variant, bb, HeightGrid.flat(bb, gy), 0L, 10, door.get2DDataValue(), 0, 0));
+        wallPieces.add(new CityPiece(Kind.TOWER, variant, bb, HeightGrid.flat(bb, gy), 0L, 10, door.get2DDataValue(), 0, bannerColor()));
     }
 
     // ---------------------------------------------------------------- guaranteed waystone at the main gate

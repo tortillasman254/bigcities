@@ -65,6 +65,7 @@ def croptopia():
 def kaleidoscope():
     import landmark_lib
     import landmark_builders as lb
+    from house_lib import connect
     from landmark_lib import PALETTES
     pk = 'bigcities_compat_kaleidoscope'
     mcmeta(pk, 'Big Cities: Kaleidoscope Cookery kitchens (stove = cook workstation) and Kaleidoscope Tavern bars')
@@ -85,13 +86,13 @@ def kaleidoscope():
         })
         elements = []
         for v in (0, 1):
-            t = lb.kitchen(P, v, {
+            t = connect(lb.kitchen(P, v, {
                 'stove': kc('stove') + '[facing=west,lit=false]',
                 'pot': kc('pot') + '[facing=west]',
                 'stockpot': kc('stockpot') + '[facing=west]',
                 'chopping_board': kc('chopping_board') + '[facing=west]',
                 'rack': kc('kitchenware_racks') + '[facing=west]',
-            })
+            }))
             rel = 'city/%s/landmark_kc/kitchen_%d' % (biome, v)
             t.save(os.path.join(ROOT, pk, 'data/bigcities/structures', rel + '.nbt'))
             elements.append({'weight': 1, 'element': {'element_type': 'minecraft:single_pool_element', 'location': 'bigcities:' + rel,
@@ -102,13 +103,13 @@ def kaleidoscope():
         kt = lambda n: 'kaleidoscope_tavern:' + n
         elements = []
         for v in (0, 1):
-            t = lb.tavern(P, v, {
+            t = connect(lb.tavern(P, v, {
                 'bar_counter': (lambda conn: kt('bar_counter') + '[connection=%s,facing=west]' % conn),
                 'barrel': kt('barrel'),
                 'stool': kt('brown_bar_stool') + '[facing=east]',
                 'tap': kt('tap') + '[facing=west]',
                 'cabinet': kt('bar_cabinet') + '[facing=west,position=single]',
-            })
+            }))
             rel = 'city/%s/landmark_kt/tavern_%d' % (biome, v)
             t.save(os.path.join(ROOT, pk, 'data/bigcities/structures', rel + '.nbt'))
             elements.append({'weight': 1, 'element': {'element_type': 'minecraft:single_pool_element', 'location': 'bigcities:' + rel,

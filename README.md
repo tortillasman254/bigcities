@@ -12,11 +12,11 @@ gradually growing population of hundreds of villagers (beds, professions, golems
 
 ## Installation
 
-1. Put `bigcities-1.0.0.jar` in the server's `mods/` folder (Forge 1.20.1 ≥ 47.1). Nothing to install on the client.
+1. Download the jar from the [Releases](https://github.com/tortillasman254/bigcities/releases) page and put it in the server's `mods/` folder (Forge 1.20.1 ≥ 47.1). Nothing to install on the client.
 2. Optional: Lithostitched (lets third-party datapacks add elements to our pools).
 3. The compat packs are **inside the jar** and enable themselves (see "Compat").
 
-Build: `JAVA_HOME=<jdk17> ./gradlew build` → `build/libs/bigcities-1.0.0.jar`.
+Build: `JAVA_HOME=<jdk17> ./gradlew build` → `build/libs/bigcities-1.1.0.jar`. See [CHANGELOG.md](CHANGELOG.md) for version history.
 
 ## How it works (and actual limits, checked against the 1.20.1 sources)
 
@@ -57,6 +57,15 @@ A belt around the ramparts + enclaves inside the city. Crops come from the **blo
 values by default). A crop is only placed if the block's soil rule accepts it (`BushBlock#mayPlaceOn`, overridden by modded
 crops); otherwise it falls back to wheat. (`BlockState#canSurvive` cannot be used during generation: it requires sky
 light, which does not exist yet, so every crop would fail.)
+
+### Houses (custom catalogue)
+Besides the vanilla houses, the `bigcities:city/<biome>/houses` pools contain **10 house types × 2 variants × 5 biomes** (about 40% of the houses placed):
+3-storey townhouse with jettied upper floors, shop house with an awning, villa with veranda and balcony, courtyard house, tower house, L-shaped cottage with a garden,
+longhouse, manor, half-timbered house, terrace house. Each one has a street-facing door, beds, a chest ("household" loot), a kitchen and villagers;
+every bed and chest is reachable on foot (checked by script). Sources: `tools/house_builders.py`, `tools/house_lib.py`; regenerate with
+`python tools/gen_houses.py --install && python tools/gen_data.py <vanilla_data>`. `tools/gen_houses.py` also writes isometric previews to `houses_wip/`.
+Window panes, fences and low walls store their connections in the template (the game does not recompute them for pooled structures): this is also applied
+to the landmarks.
 
 
 ## Capitals (cities several hundred blocks wide)
@@ -110,6 +119,27 @@ rolls; every container always holds at least one mundane item) instead of the va
 four files. **Wanted level**: repeated theft within 5 minutes (`wantedMemoryTicks`) raises the level (max 5): +2 guards (cap `maxGuards`),
 +25% alert radius and longer golem anger per level. Not addressed: trading with 500 villagers (emeralds) remains vanilla.
 
+## City life (1.1.0)
+
+* **Name and colour**: every city gets a name derived from the seed and its position (biome-specific syllables: *Ashford*, *Qaesh*, *Ulfheim*, *Frostgard*…)
+  and a colour. All tiles of a capital share the same name and colour. On entering, the player sees a title
+  (coloured name + "City" or "Capital - Market Quarter"); when moving from one capital quarter to another, the quarter name is shown
+  above the hotbar. No new title until you have been outside the city for 30 s (no spam when walking along the rampart).
+* **Events**: once per in-game day and per city where a player is present, a roll picks at most one event:
+  * *market day* (`marketChance` 0.35, in the morning): a wandering trader and two llamas set up on the square (they leave at the end of the day);
+  * *festival night* (`festivalChance` 0.2, at dusk): 90 s of fireworks over the square in the city colours, happy villagers;
+  * *raider attack* (`raidChance` 0.08, never on Peaceful): `raidSize` (4) pillagers and vindicators (+50% for a capital, +1 per
+    extra player) come out in front of a gate and march to the square, with a raid horn and a boss bar. Golems fight them. Victory:
+    *Hero of the Village* (1 in-game day) and a few emeralds for the players present. After `raidDurationTicks` (5 min) the survivors
+    leave. The last raiders glow (Glowing effect). No banner bearer: killing a raider does not give *Bad Omen*.
+  Everything is in memory: a restart forgets the day's rolls, nothing else. `[events]` config.
+* **Visuals**: banners in the city colours on top of the towers and under the gates; a row of trees down the middle of capital
+  avenues (not in deserts); house chimneys topped with a lit campfire (visible smoke, lit roof); snowy cities
+  distinct from taiga (pale stripped spruce walls, dark oak roofs and doors). Cities generated before 1.1.0 keep their look
+  (only new chunks get the new visuals; names, titles and events work everywhere).
+* Commands: `/bigcity event` (name, colour, today's event), `/bigcity event market|festival|raid` (starts it right away, even with no
+  player in the city), `/bigcity event stop`, `/bigcity darkspots` (dark outdoor columns where a monster could spawn at night).
+
 ## Config (`config/bigcities-common.toml`)
 
 `enabled`, `mode` (ADD_TO_VILLAGES / REPLACE_VILLAGES), `spacingChunks`/`separationChunks`/`spawnChance` (rarity),
@@ -117,7 +147,8 @@ four files. **Wanted level**: repeated theft within 5 minutes (`wantedMemoryTick
 (≤ 134), `maxWaterFraction`, `maxHeightRange`, `enable_<biome>`, `extraHousePools_<biome>`, `walls`, `towers`,
 `landmarks.overrides` (`"tavern=10,3,12"` = weight,min,max), `themeWeights`, `fields`, `animalsPerPen`, population caps
 (`maxVillagersPerCity`, `maxActiveVillagers`, `activeRadius`, `spawnIntervalTicks`, `spawnPerCycle`, `babyChance`,
-`initialVillagerFraction`, `maxGolemsPerCity`), `enableCompatPacks`, `guaranteeWaystone`.
+`initialVillagerFraction`, `maxGolemsPerCity`), `[events]` (`enabled`, `entryTitles`, `marketChance`, `festivalChance`, `raidChance`, `raidSize`,
+`raidDurationTicks`), `enableCompatPacks`, `guaranteeWaystone`.
 
 Landmark weight / min / max / minimum distance and allowed districts: JSON `data/bigcities/bigcities_landmarks/*.json`
 (can be changed by datapack). City themes (merchant, farming, crafting, balanced): `theme_weights` multipliers.

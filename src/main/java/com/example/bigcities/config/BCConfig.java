@@ -75,6 +75,14 @@ public final class BCConfig {
     public static final IntValue THEFT_HEAT_TICKS;
     public static final IntValue THEFT_MAX_GUARDS;
     public static final ConfigValue<List<? extends String>> THEFT_MOD_GUARDS;
+    // --- events
+    public static final BooleanValue EVENTS_ENABLED;
+    public static final BooleanValue ENTRY_TITLES;
+    public static final DoubleValue MARKET_CHANCE;
+    public static final DoubleValue FESTIVAL_CHANCE;
+    public static final DoubleValue RAID_CHANCE;
+    public static final IntValue RAID_SIZE;
+    public static final IntValue RAID_DURATION;
     // --- compat
     public static final BooleanValue GUARANTEE_WAYSTONE;
     public static final BooleanValue ENABLE_COMPAT_PACKS;
@@ -194,6 +202,20 @@ public final class BCConfig {
         THEFT_IGNORE_HERO = b.comment("Players under Hero of the Village are trusted and never reported.").define("ignoreHeroOfTheVillage", true);
         THEFT_MOD_GUARDS = b.comment("Entity ids tried (first one that exists) instead of iron golems for summoned reinforcements. Missing mod = iron golems.",
                 "Example: [\"guardvillagers:guard\"]. Not tested without the mod.").defineListAllowEmpty("modGuardEntities", new ArrayList<String>(), o -> o instanceof String);
+        b.pop();
+
+        b.push("events");
+        EVENTS_ENABLED = b.comment("City life events (market days, festival nights, raider attacks). Only cities with a player inside take part.").define("enabled", true);
+        ENTRY_TITLES = b.comment("Show the city name (and the quarter of a capital) as a title when a player walks in.").define("entryTitles", true);
+        MARKET_CHANCE = b.comment("Chance per city and per in-game day of a market day: a wandering trader and his llamas set up on the main square in the morning.")
+                .defineInRange("marketChance", 0.35, 0.0, 1.0);
+        FESTIVAL_CHANCE = b.comment("Chance per city and per day of a festival night: fireworks over the square at dusk, in the city colour.")
+                .defineInRange("festivalChance", 0.2, 0.0, 1.0);
+        RAID_CHANCE = b.comment("Chance per city and per day of a raider attack (pillagers and vindicators march from a gate to the square).",
+                "Never on Peaceful. Defenders get Hero of the Village and a few emeralds; the raiders retreat after raidDurationTicks.")
+                .defineInRange("raidChance", 0.08, 0.0, 1.0);
+        RAID_SIZE = b.comment("Raiders in a city attack (a capital quarter gets 50 % more, +1 per extra player in the city).").defineInRange("raidSize", 4, 1, 30);
+        RAID_DURATION = b.comment("Ticks before undefeated raiders retreat (6000 = 5 minutes).").defineInRange("raidDurationTicks", 6000, 600, 72000);
         b.pop();
 
         b.push("compat");
