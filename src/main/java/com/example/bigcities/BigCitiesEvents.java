@@ -16,6 +16,7 @@ import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.server.ServerAboutToStartEvent;
+import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 /** Forge-bus events: landmark reload listener, commands, population ticking, golem cap, replace-mode hook. */
@@ -42,6 +43,18 @@ public class BigCitiesEvents {
     @SubscribeEvent
     public void onServerAboutToStart(ServerAboutToStartEvent event) {
         VillageReplacer.apply(event.getServer());
+    }
+
+    @SubscribeEvent
+    public void onServerStopping(ServerStoppingEvent event) {
+        com.example.bigcities.events.CityEvents.onServerStopping();
+    }
+
+    /** Leftover raiders from a raid that is no longer running (server restart, chunk unloaded at retreat) never come back. */
+    @SubscribeEvent
+    public void onRaiderJoin(EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide()) return;
+        if (com.example.bigcities.events.CityEvents.shouldRejectRaider(event.getEntity())) event.setCanceled(true);
     }
 
     /** Cap iron golems inside cities: golems summoned by villagers beyond the configured number are cancelled. */

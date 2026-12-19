@@ -46,7 +46,8 @@ public final class PopulationManager {
                 try {
                     runCycle(level, p.blockPosition(), false);
                 } catch (Exception e) {
-                    BigCities.LOGGER.warn("[bigcities] population cycle failed: {}", e.toString());
+                    BigCities.LOGGER.warn("[bigcities] population cycle failed near {}: {}", p.blockPosition(), e.toString());
+                    BigCities.LOGGER.debug("[bigcities] population cycle stack trace", e);
                 }
             }
         }

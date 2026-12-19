@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Raiders left over from a city raid (server restarted mid-raid, or raiders in unloaded chunks when the raid ended) no longer stay in the city: they are removed when they load. `/bigcity event stop` and server shutdown also remove the raiders of running raids.
+- Today's city event roll is now saved with the world (per dimension): a restart no longer re-rolls or replays the day's event, and switching worlds in single player no longer carries events over.
+
+### Changed
+- Errors that were silently ignored during city generation, population and village replacement are now logged (invalid `extraHousePools` ids are reported once as a warning, the rest at debug level).
+
 ## 1.1.0
 
 ### Added

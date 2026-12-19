@@ -67,7 +67,7 @@ final class VillageReplacer {
             if (replace) BigCities.LOGGER.info("[bigcities] REPLACE mode: removed {} village structure entries", removed);
             if (guard) BigCities.LOGGER.info("[bigcities] capitals replace villages: {} village structure sets guarded", guarded);
         } catch (Throwable t) {
-            BigCities.LOGGER.warn("[bigcities] could not edit structure sets ({}); cities/capitals will coexist with villages", t.toString());
+            BigCities.LOGGER.warn("[bigcities] could not edit structure sets; cities/capitals will coexist with villages", t);
         }
     }
 }

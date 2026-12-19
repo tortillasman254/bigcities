@@ -226,7 +226,7 @@ public final class BigCityCommand {
         ServerLevel level = src.getLevel();
         var info = com.example.bigcities.events.CityEvents.infoAt(level, BlockPos.containing(src.getPosition()));
         if (info == null) { src.sendFailure(Component.literal("You are not inside a city.")); return 0; }
-        String msg = type == null ? com.example.bigcities.events.CityEvents.describe(info) : com.example.bigcities.events.CityEvents.start(level, info, type, true);
+        String msg = type == null ? com.example.bigcities.events.CityEvents.describe(level, info) : com.example.bigcities.events.CityEvents.start(level, info, type, true);
         src.sendSuccess(() -> Component.literal(msg), true);
         return 1;
     }
@@ -295,7 +295,7 @@ public final class BigCityCommand {
         java.util.Map<String, Integer> poiTypes = new java.util.TreeMap<>();
         poi.getInRange(h -> true, centre, radius, PoiManager.Occupancy.ANY).forEach(r -> poiTypes.merge(r.getPoiType().unwrapKey().map(k -> k.location().toString()).orElse("?"), 1, Integer::sum));
         var ident = com.example.bigcities.events.CityEvents.info(level, start);
-        final String msg = (ident != null ? com.example.bigcities.events.CityEvents.describe(ident) + " || " : "") + "POI types " + poiTypes + " || " + id + ": " + bb.getXSpan() + "x" + bb.getZSpan() + " blocks, centre " + centre.getX() + "," + centre.getZ()
+        final String msg = (ident != null ? com.example.bigcities.events.CityEvents.describe(level, ident) + " || " : "") + "POI types " + poiTypes + " || " + id + ": " + bb.getXSpan() + "x" + bb.getZSpan() + " blocks, centre " + centre.getX() + "," + centre.getZ()
                 + " | building pieces " + poolPieces + ", code pieces " + codePieces
                 + " | loaded POIs: beds " + beds + ", job sites " + jobs + ", bells " + bells
                 + " | villagers now " + villagers + ", golems " + golems

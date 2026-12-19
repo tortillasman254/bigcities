@@ -65,7 +65,8 @@ import java.util.UUID;
  *   <li><b>raider attack</b> (any time, never on Peaceful): pillagers and vindicators march from a gate to the square, with a boss bar.
  *       Beating them gives Hero of the Village and a few emeralds; after raidDurationTicks the survivors retreat.</li>
  * </ul>
- * Only vanilla entities and effects are used. State is kept in memory: a server restart forgets today's rolls, nothing else.
+ * Only vanilla entities and effects are used. Today's roll per city is saved with the world ({@link EventSavedData});
+ * running events are not resumed after a restart, and their leftover raiders are removed when they load.
  */
 public final class CityEvents {
     private CityEvents() {}
@@ -123,11 +124,27 @@ public final class CityEvents {
 
     private static final class Seen { long idKey, startKey, tick; }
 
-    private static final class Plan { long day; Type type; long at; boolean done; }
-
     private static final Map<UUID, Seen> SEEN = new HashMap<>();
-    private static final Map<Long, Plan> PLANS = new HashMap<>();
     private static final List<Active> ACTIVE = new ArrayList<>();
+    /** True while a Raid spawns its own raiders, so {@link #shouldRejectRaider} lets them in. */
+    private static boolean spawningRaiders;
+
+    /** Server stopping: end running events (boss bars, loaded raiders) and forget per-player state. */
+    public static void onServerStopping() {
+        stopAll();
+        SEEN.clear();
+    }
+
+    /**
+     * A raider tagged by one of our raids is joining a level: reject it unless a running raid still tracks it.
+     * Covers raiders saved during a restart and raiders that were in unloaded chunks when their raid ended.
+     */
+    public static boolean shouldRejectRaider(Entity entity) {
+        if (spawningRaiders || !entity.getTags().contains(Raid.TAG)) return false;
+        UUID id = entity.getUUID();
+        for (Active a : ACTIVE) if (a instanceof Raid r && r.raiders.containsKey(id)) return false;
+        return true;
+    }
 
     public static void tick(MinecraftServer server) {
         if (!ACTIVE.isEmpty() && server.getTickCount() % 10 == 0) {
@@ -137,7 +154,7 @@ public final class CityEvents {
                 try {
                     keep = a.tick();
                 } catch (Exception e) {
-                    BigCities.LOGGER.warn("[bigcities] city event failed: {}", e.toString());
+                    BigCities.LOGGER.warn("[bigcities] city event failed in {}", a.info.name(), e);
                     keep = false;
                 }
                 if (!keep) { a.stop(); it.remove(); }
@@ -153,6 +170,7 @@ public final class CityEvents {
                 try {
                     info = infoAt(level, p.blockPosition());
                 } catch (Exception e) {
+                    BigCities.LOGGER.debug("[bigcities] city lookup failed at {}", p.blockPosition(), e);
                     continue;
                 }
                 if (info == null) continue;
@@ -181,9 +199,11 @@ public final class CityEvents {
     /** One roll per city and per in-game day; the chosen event fires at its hour if a player is still in the city. */
     private static void schedule(ServerLevel level, Info info) {
         long dayTime = level.getDayTime(), day = dayTime / 24000L, time = dayTime % 24000L, now = level.getGameTime();
-        Plan plan = PLANS.get(info.startKey());
+        EventSavedData data = EventSavedData.get(level);
+        EventSavedData.Plan plan = data.plan(info.startKey());
         if (plan == null || plan.day != day) {
-            plan = new Plan();
+            data.prune(day);
+            plan = new EventSavedData.Plan();
             plan.day = day;
             RandomSource r = level.random;
             if (level.getDifficulty() != Difficulty.PEACEFUL && r.nextDouble() < BCConfig.RAID_CHANCE.get()) {
@@ -196,10 +216,10 @@ public final class CityEvents {
                 plan.type = Type.MARKET;
                 plan.at = now + Math.max(40, 1000 - time);
             }
-            PLANS.put(info.startKey(), plan);
+            data.put(info.startKey(), plan);
         }
         if (plan.type != null && !plan.done && now >= plan.at) {
-            plan.done = true;
+            data.markDone(plan);
             start(level, info, plan.type);
         }
     }
@@ -237,8 +257,8 @@ public final class CityEvents {
         return n;
     }
 
-    public static String describe(Info info) {
-        Plan p = PLANS.get(info.startKey());
+    public static String describe(ServerLevel level, Info info) {
+        EventSavedData.Plan p = EventSavedData.get(level).plan(info.startKey());
         StringBuilder sb = new StringBuilder(info.name() + " (" + info.kind() + ", colour " + info.color().getName() + ")");
         if (p != null) sb.append(", today: ").append(p.type == null ? "nothing" : p.type + (p.done ? " (done)" : " planned"));
         for (Active a : ACTIVE) if (a.info.startKey() == info.startKey()) sb.append(", running: ").append(a.getClass().getSimpleName());
@@ -385,16 +405,21 @@ public final class CityEvents {
             BlockPos origin = spawnPoint(r);
             BlockPos target = standable(level, info.plaza().getX(), info.plaza().getZ(), 3, 10, r);
             if (origin != null && target != null) {
-                for (int i = 0; i < count; i++) {
-                    BlockPos at = standable(level, origin.getX(), origin.getZ(), 0, 4, r);
-                    if (at == null) at = origin;
-                    EntityType<? extends Raider> type = i % 3 == 2 ? EntityType.VINDICATOR : EntityType.PILLAGER;
-                    Raider m = type.spawn(level, at, MobSpawnType.EVENT);
-                    if (m == null) continue;
-                    m.setPatrolTarget(target);
-                    m.setPatrolLeader(false);   // also switches "patrolling" on (setPatrolling is protected); no leader = no ominous banner
-                    m.addTag(TAG);
-                    raiders.put(m.getUUID(), m.blockPosition());
+                spawningRaiders = true;
+                try {
+                    for (int i = 0; i < count; i++) {
+                        BlockPos at = standable(level, origin.getX(), origin.getZ(), 0, 4, r);
+                        if (at == null) at = origin;
+                        EntityType<? extends Raider> type = i % 3 == 2 ? EntityType.VINDICATOR : EntityType.PILLAGER;
+                        Raider m = type.spawn(level, at, MobSpawnType.EVENT);
+                        if (m == null) continue;
+                        m.setPatrolTarget(target);
+                        m.setPatrolLeader(false);   // also switches "patrolling" on (setPatrolling is protected); no leader = no ominous banner
+                        m.addTag(TAG);
+                        raiders.put(m.getUUID(), m.blockPosition());
+                    }
+                } finally {
+                    spawningRaiders = false;
                 }
             }
             total = raiders.size();
@@ -484,9 +509,14 @@ public final class CityEvents {
             }
         }
 
+        /** Ends the raid: removes the boss bar and any raider still loaded (unloaded ones are rejected when they load). */
         @Override
         void stop() {
             bar.removeAllPlayers();
+            for (UUID id : raiders.keySet()) {
+                Entity en = level.getEntity(id);
+                if (en != null && en.isAlive()) en.discard();
+            }
         }
     }
 }

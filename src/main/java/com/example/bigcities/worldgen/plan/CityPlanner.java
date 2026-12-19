@@ -42,6 +42,9 @@ import java.util.Map;
  * The engine only loads structure pieces within 8 chunks of the start chunk, hence the hard cap R &lt;= 134.</p>
  */
 public final class CityPlanner {
+    /** extraHousePools ids already reported as invalid (worldgen runs on several threads). */
+    private static final java.util.Set<String> BAD_POOL_IDS = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     // ---------------------------------------------------------------- inputs
     private final Structure.GenerationContext ctx;
     private final Variant variant;
@@ -391,6 +394,7 @@ public final class CityPlanner {
                 boolean xAxis = f0 == null || f0.getAxis() == Direction.Axis.X;
                 return xAxis ? new int[]{b.getXSpan(), b.getZSpan()} : new int[]{b.getZSpan(), b.getXSpan()};
             } catch (Exception ex) {
+                BigCities.LOGGER.debug("[bigcities] could not measure pool element {}: {}", e, ex.toString());
                 return new int[]{999, 999};
             }
         });
@@ -515,7 +519,9 @@ public final class CityPlanner {
                 try {
                     StructureTemplatePool p = pools.getOptional(new ResourceLocation(id)).orElse(null);
                     if (p != null && p.size() > 0) houseSources.add(new Holder(p, 1.5));
-                } catch (Exception ignored) { }
+                } catch (Exception ex) {
+                    if (BAD_POOL_IDS.add(id)) BigCities.LOGGER.warn("[bigcities] extraHousePools_{}: invalid pool id '{}' ({})", variant.id, id, ex.toString());
+                }
             }
         }
         if (houseSources.isEmpty()) return null;
@@ -552,7 +558,7 @@ public final class CityPlanner {
             if (w > maxW || d > maxD) return null;
             return new Fit(rot, bb0, w, d);
         } catch (Exception e) {
-            BigCities.LOGGER.debug("[bigcities] element rejected: {}", e.toString());
+            BigCities.LOGGER.debug("[bigcities] element rejected", e);
             return null;
         }
     }
@@ -603,7 +609,7 @@ public final class CityPlanner {
                 villagerPieces++;
             }
         } catch (Exception e) {
-            BigCities.LOGGER.debug("[bigcities] villager jigsaw failed: {}", e.toString());
+            BigCities.LOGGER.debug("[bigcities] villager jigsaw failed", e);
         }
     }
 
@@ -828,7 +834,7 @@ public final class CityPlanner {
             reserved.add(new int[]{padBox.minX() - 1, padBox.minZ() - 1, padBox.maxX() + 1, padBox.maxZ() + 1});
             landmarkCounts.merge("gate_waystone", 1, Integer::sum);
         } catch (Exception e) {
-            BigCities.LOGGER.debug("[bigcities] waystone skipped: {}", e.toString());
+            BigCities.LOGGER.debug("[bigcities] waystone skipped", e);
         }
     }
 

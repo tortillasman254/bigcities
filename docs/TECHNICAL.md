@@ -90,7 +90,7 @@ and the tiles of one capital are placed deterministically 16 chunks apart (`Capi
 
 * Names and colours: `worldgen/CityNames.java` (derived from seed + city key). The identity is packed in the PLAZA piece
   parameter (`CityPlanner#identityMeta`); banner colour in the tower/gate piece parameter.
-* Events: `events/CityEvents.java`. Everything is in memory: a restart forgets the day's rolls, nothing else.
+* Events: `events/CityEvents.java`. Today's roll per city is saved per dimension (`events/EventSavedData.java`, `data/bigcities_events.dat`). Running events are not resumed after a restart; raiders carry the `bigcities_raider` tag and are rejected on load when no running raid tracks them.
 
 ## Progressive population
 

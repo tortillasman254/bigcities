@@ -24,6 +24,7 @@ public final class CityLookup {
         try {
             refs = sm.getAllStructuresAt(pos);
         } catch (Exception e) {
+            com.example.bigcities.BigCities.LOGGER.debug("[bigcities] structure lookup failed at {}", pos, e);
             return null;
         }
         for (Map.Entry<Structure, LongSet> e : refs.entrySet()) {

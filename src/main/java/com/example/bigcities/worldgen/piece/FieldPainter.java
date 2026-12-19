@@ -134,7 +134,7 @@ final class FieldPainter {
             m = net.minecraftforge.fml.util.ObfuscationReflectionHelper.findMethod(net.minecraft.world.level.block.BushBlock.class, "m_6266_",
                     BlockState.class, net.minecraft.world.level.BlockGetter.class, BlockPos.class);
         } catch (Throwable t) {
-            // falls back to BlockState#canSurvive below
+            com.example.bigcities.BigCities.LOGGER.warn("[bigcities] BushBlock#mayPlaceOn not found ({}); crop soil checks fall back to canSurvive", t.toString());
         }
         MAY_PLACE_ON = m;
     }
@@ -155,7 +155,7 @@ final class FieldPainter {
             try {
                 return (boolean) MAY_PLACE_ON.invoke(crop, soil, f.w.level, soilPos);
             } catch (Throwable ignored) {
-                // fall through
+                // this crop rejects the reflective call: use the fallback check below
             }
         }
         return crop.defaultBlockState().canSurvive(f.w.level, soilPos.above());
