@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="branding/logo_400.png" alt="Big Cities logo" width="200">
+</p>
+
 # Big Cities (Forge 1.20.1 / 47.x)
 
 Generates very large **cities** in the style of vanilla villages: ~255 blocks in diameter, 100 to 130 houses plus apartment
@@ -9,6 +13,25 @@ gradually growing population of hundreds of villagers (beds, professions, golems
 * **No compile-time dependency** on any other mod. Third-party mods are only referenced by `ResourceLocation`
   in optional datapacks; if they are missing, nothing crashes.
 * **Coexists** with villages (vanilla, CTOV, Epic Villages…) without replacing them, or replaces them via config.
+
+## Gallery
+
+![Capitals: a 3x3 metropolis about 770 blocks across, seen from above](branding/gallery/1_capital.png)
+
+![Cities: about 250 blocks across, with streets, a market square, walls, towers and farmland](branding/gallery/2_city.png)
+
+<table>
+  <tr>
+    <td><img src="branding/gallery/3_landmarks.png" alt="15 kinds of landmarks"></td>
+    <td><img src="branding/gallery/4_houses.png" alt="10 house types, 2 variants each"></td>
+  </tr>
+  <tr>
+    <td align="center">15 kinds of landmarks</td>
+    <td align="center">10 custom house types</td>
+  </tr>
+</table>
+
+![Five biome styles: plains, desert, savanna, taiga and snowy](branding/gallery/5_biomes.png)
 
 ## Installation
 
