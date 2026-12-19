@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.1
 
 ### Fixed
 - Raiders left over from a city raid (server restarted mid-raid, or raiders in unloaded chunks when the raid ended) no longer stay in the city: they are removed when they load. `/bigcity event stop` and server shutdown also remove the raiders of running raids.
@@ -62,6 +62,13 @@
 ---
 
 ### Short version for the CurseForge "Changelog" field
+
+```
+1.1.1
+* Fixed raiders from a city raid staying in the city after a server restart
+* Today's city event is now saved with the world (no re-roll or replay after a restart)
+* Errors during city generation are now logged
+```
 
 ```
 1.1.0
